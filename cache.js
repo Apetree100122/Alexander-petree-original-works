@@ -10,8 +10,8 @@ export function createCacheResources() {
       name: p("cacheName"),
       location: p("location"),
       tags: { ...ownerTags },
+      sku: { name: "Premium", family: "P", capacity: 1 },
       properties: {
-        sku: { name: "Premium", family: "P", capacity: 1 },
         enableNonSslPort: false,
         minimumTlsVersion: "1.2",
         publicNetworkAccess: "Disabled",

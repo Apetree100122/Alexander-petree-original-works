@@ -1,8 +1,10 @@
 import { ownerTags } from "./owner.js";
 
 const p = (name) => `[parameters('${name}')]`;
-const rid = (type, ...names) => `[resourceId('${type}', ${names.join(", ")})]`;
-const sub = (name) => `[format('{0}/{1}', ${p("vnetName")}, '${name}')]`;
+const expression = (value) =>
+  value.startsWith("[") && value.endsWith("]") ? value.slice(1, -1) : value;
+const rid = (type, ...names) =>
+  `[resourceId('${type}', ${names.map(expression).join(", ")})]`;
 
 export function createNetworkingResources() {
   const zones = [
@@ -71,10 +73,10 @@ export function createNetworkingResources() {
       location: p("location"),
       dependsOn: [
         rid("Microsoft.Cache/Redis", p("cacheName")),
-        rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "private-endpoints"),
+        rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "'private-endpoints'"),
       ],
       properties: {
-        subnet: { id: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "private-endpoints") },
+        subnet: { id: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "'private-endpoints'") },
         privateLinkServiceConnections: [{
           name: "redis-connection",
           properties: {
@@ -90,12 +92,12 @@ export function createNetworkingResources() {
       name: `[format('{0}-redis-pe/default', ${p("cacheName")})]`,
       dependsOn: [
         "[resourceId('Microsoft.Network/privateEndpoints', format('{0}-redis-pe', parameters('cacheName')))]",
-        rid("Microsoft.Network/privateDnsZones", "privatelink.redis.cache.windows.net"),
+        rid("Microsoft.Network/privateDnsZones", "'privatelink.redis.cache.windows.net'"),
       ],
       properties: {
         privateDnsZoneConfigs: [{
           name: "redis-zone-config",
-          properties: { privateDnsZoneId: rid("Microsoft.Network/privateDnsZones", "privatelink.redis.cache.windows.net") },
+          properties: { privateDnsZoneId: rid("Microsoft.Network/privateDnsZones", "'privatelink.redis.cache.windows.net'") },
         }],
       },
     },
@@ -106,10 +108,10 @@ export function createNetworkingResources() {
       location: p("location"),
       dependsOn: [
         rid("Microsoft.Web/sites", p("name")),
-        rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "private-endpoints"),
+        rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "'private-endpoints'"),
       ],
       properties: {
-        subnet: { id: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "private-endpoints") },
+        subnet: { id: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "'private-endpoints'") },
         privateLinkServiceConnections: [{
           name: "app-connection",
           properties: {
@@ -125,12 +127,12 @@ export function createNetworkingResources() {
       name: `[format('{0}-app-pe/default', ${p("name")})]`,
       dependsOn: [
         "[resourceId('Microsoft.Network/privateEndpoints', format('{0}-app-pe', parameters('name')))]",
-        rid("Microsoft.Network/privateDnsZones", "privatelink.azurewebsites.net"),
+        rid("Microsoft.Network/privateDnsZones", "'privatelink.azurewebsites.net'"),
       ],
       properties: {
         privateDnsZoneConfigs: [{
           name: "webapp-zone-config",
-          properties: { privateDnsZoneId: rid("Microsoft.Network/privateDnsZones", "privatelink.azurewebsites.net") },
+          properties: { privateDnsZoneId: rid("Microsoft.Network/privateDnsZones", "'privatelink.azurewebsites.net'") },
         }],
       },
     },

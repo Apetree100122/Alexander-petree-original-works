@@ -1,7 +1,10 @@
 import { ownerTags } from "./owner.js";
 
 const p = (name) => `[parameters('${name}')]`;
-const rid = (type, ...names) => `[resourceId('${type}', ${names.join(", ")})]`;
+const expression = (value) =>
+  value.startsWith("[") && value.endsWith("]") ? value.slice(1, -1) : value;
+const rid = (type, ...names) =>
+  `[resourceId('${type}', ${names.map(expression).join(", ")})]`;
 
 export function createDatabaseResources() {
   return [
@@ -13,7 +16,12 @@ export function createDatabaseResources() {
       tags: { ...ownerTags },
       dependsOn: [
         rid("Microsoft.Network/virtualNetworks", p("vnetName")),
-        rid("Microsoft.Network/privateDnsZones", "private.postgres.database.azure.com"),
+        rid("Microsoft.Network/privateDnsZones", "'private.postgres.database.azure.com'"),
+        rid(
+          "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+          "'private.postgres.database.azure.com'",
+          "'postgres-link'",
+        ),
       ],
       sku: { name: p("databaseSkuName"), tier: p("databaseSkuTier") },
       properties: {
@@ -25,8 +33,8 @@ export function createDatabaseResources() {
         backup: { backupRetentionDays: 7, geoRedundantBackup: "Disabled" },
         highAvailability: { mode: "Disabled" },
         network: {
-          delegatedSubnetResourceId: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "database"),
-          privateDnsZoneArmResourceId: rid("Microsoft.Network/privateDnsZones", "private.postgres.database.azure.com"),
+          delegatedSubnetResourceId: rid("Microsoft.Network/virtualNetworks/subnets", p("vnetName"), "'database'"),
+          privateDnsZoneArmResourceId: rid("Microsoft.Network/privateDnsZones", "'private.postgres.database.azure.com'"),
           publicNetworkAccess: "Disabled",
         },
       },
