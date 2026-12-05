@@ -1,4 +1,4 @@
-name: "CodeQL"
+name: "CodeQL Advanced"
 
 on:
   push:
@@ -10,16 +10,22 @@ on:
 
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     permissions:
+      security-events: write
+      packages: read
       actions: read
       contents: read
-      security-events: write
+
     strategy:
       fail-fast: false
       matrix:
-        language: [ "javascript-typescript" ]
+        include:
+          - language: javascript-typescript
+            build-mode: none
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,6 +34,11 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Autobuild
+        if: matrix.build-mode == 'autobuild'
+        uses: github/codeql-action/autobuild@v3
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
