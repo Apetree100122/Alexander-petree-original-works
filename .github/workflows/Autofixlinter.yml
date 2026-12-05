@@ -7,11 +7,12 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   autofix:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -22,10 +23,10 @@ jobs:
           ruby-version: "3.2"
 
       - name: Install RuboCop
-        run: gem install rubocop
+        run: gem install rubocop --no-document
 
       - name: Run RuboCop auto-correct
-        run: gem install rubocop --no-document
+        run: rubocop --autocorrect-all
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
